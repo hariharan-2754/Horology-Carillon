@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G1365: Horology Carillon</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Top Mechanical HUD -->
+    <header id="hud-bar" class="hud-bar hidden" aria-label="Game HUD">
+      <div class="hud-group hud-left">
+        <div class="hud-badge">
+          <span class="hud-label">CALIBER</span>
+          <span id="hud-level" class="hud-value">LVL 1</span>
+        </div>
+        <div class="hud-badge">
+          <span class="hud-label">INTEGRITY</span>
+          <div id="hud-health" class="health-pips" aria-label="Player Health"></div>
+        </div>
+        <div class="hud-badge">
+          <span class="hud-label">STRIKES</span>
+          <span id="hud-strikes" class="hud-value">0</span>
+          <span id="hud-reversal-pip" class="reversal-pip" title="Every 3rd strike reverses conveyors">0/3</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-center">
+        <div class="chord-panel">
+          <span class="hud-label">TARGET CHORD</span>
+          <div id="hud-target-chord" class="chord-slots"></div>
+        </div>
+        <div class="hud-divider"></div>
+        <div class="status-pills">
+          <div id="hud-gate-status" class="status-pill locked">GATE: LOCKED</div>
+          <div id="hud-conveyor-dir" class="status-pill conveyor-fwd">CONVEYOR: → FWD</div>
+        </div>
+      </div>
+
+      <div class="hud-group hud-right">
+        <button id="btn-mute" class="mech-btn icon-btn" title="Toggle Audio (M)" aria-label="Toggle Sound">🔊</button>
+        <button id="btn-restart" class="mech-btn" title="Restart Level (R)">↻ Restart</button>
+        <button id="btn-pause" class="mech-btn" title="Pause (ESC)">❚❚ Pause</button>
+      </div>
+    </header>
+
+    <!-- Main Canvas Stage -->
+    <main id="stage-container">
+      <canvas id="game-canvas" width="1100" height="640"></canvas>
+
+      <!-- Subtle in-game hint / toast banner -->
+      <div id="game-toast" class="game-toast hidden" role="status" aria-live="polite"></div>
+
+      <!-- MAIN MENU OVERLAY -->
+      <section id="screen-menu" class="overlay-screen active">
+        <div class="watch-medallion">
+          <div class="caliber-tag">CALIBER G1365 • ESCAPEMENT-PALLET CARILLON</div>
+          <h1 class="game-title">HOROLOGY CARILLON</h1>
+          <p class="game-subtitle">
+            Explore the brass interior of an antique pocket watch. Strike tuned bells to ring harmonic chords,
+            unlock acoustic gates, and time your steps—every <strong>3rd bell strike</strong> reverses adjacent conveyors.
+          </p>
+
+          <div class="menu-actions">
+            <button id="btn-play" class="mech-btn primary large">▶ Enter Watchwork</button>
+            <button id="btn-levels" class="mech-btn large">⚙ Level Selection</button>
+          </div>
+
+          <div class="controls-legend">
+            <div class="legend-title">CONTROLS</div>
+            <div class="legend-grid">
+              <div><kbd>WASD</kbd> / <kbd>Arrows</kbd> Move</div>
+              <div><kbd>Space</kbd> or <kbd>Click</kbd> Strike Bell</div>
+              <div><kbd>R</kbd> Restart Level</div>
+              <div><kbd>ESC</kbd> Pause / Menu</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LEVEL SELECTION OVERLAY -->
+      <section id="screen-levels" class="overlay-screen">
+        <div class="watch-medallion wide">
+          <div class="caliber-tag">CHRONOMETER CHAMBERS</div>
+          <h2 class="screen-title">SELECT CHAMBER</h2>
+          <p class="screen-note">Complete each chamber to unseal the next escapement mechanism.</p>
+
+          <div class="level-cards">
+            <div id="card-level-1" class="level-card unlocked">
+              <div class="level-num">CHAMBER I</div>
+              <h3>Two-Node Carillon</h3>
+              <p>Learn bell-striking and harmonic chords across interlocking brass gears. Mainspring coils are dormant.</p>
+              <div class="level-meta">
+                <span>2 Bell Nodes</span>
+                <span>•</span>
+                <span>Dormant Coils</span>
+              </div>
+              <button id="btn-start-lvl1" class="mech-btn primary">Play Chamber I</button>
+            </div>
+
+            <div id="card-level-2" class="level-card locked">
+              <div class="level-num">CHAMBER II</div>
+              <h3>Mainspring Escapement</h3>
+              <p>Multi-node harmonic chords with reversing conveyors on every 3rd strike and active slipping mainspring coils.</p>
+              <div class="level-meta">
+                <span>4 Bell Nodes</span>
+                <span>•</span>
+                <span>Active Coils</span>
+              </div>
+              <button id="btn-start-lvl2" class="mech-btn primary" disabled>🔒 Complete Chamber I</button>
+            </div>
+          </div>
+
+          <div class="menu-actions row">
+            <button id="btn-levels-back" class="mech-btn">← Back to Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAUSE OVERLAY -->
+      <section id="screen-pause" class="overlay-screen">
+        <div class="watch-medallion compact">
+          <div class="caliber-tag">ESCAPEMENT HALTED</div>
+          <h2 class="screen-title">PAUSED</h2>
+          <div class="controls-legend compact">
+            <div class="legend-grid">
+              <div><kbd>WASD</kbd> / <kbd>Arrows</kbd> Move</div>
+              <div><kbd>Space</kbd> / <kbd>Click</kbd> Strike Bell</div>
+              <div><kbd>R</kbd> Instant Restart</div>
+              <div><kbd>ESC</kbd> Resume</div>
+            </div>
+          </div>
+          <div class="menu-actions">
+            <button id="btn-resume" class="mech-btn primary">▶ Resume</button>
+            <button id="btn-pause-restart" class="mech-btn">↻ Restart Chamber</button>
+            <button id="btn-pause-levels" class="mech-btn">⚙ Level Selection</button>
+            <button id="btn-pause-menu" class="mech-btn">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- LEVEL COMPLETED OVERLAY -->
+      <section id="screen-complete" class="overlay-screen">
+        <div class="watch-medallion compact">
+          <div class="caliber-tag">HARMONIC SEAL BROKEN</div>
+          <h2 id="complete-title" class="screen-title">CHAMBER COMPLETE</h2>
+          <p id="complete-desc" class="screen-note"></p>
+          <div id="complete-stats" class="stats-grid"></div>
+          <div class="menu-actions">
+            <button id="btn-next-level" class="mech-btn primary">Next Chamber ▶</button>
+            <button id="btn-complete-replay" class="mech-btn">↻ Replay Chamber</button>
+            <button id="btn-complete-menu" class="mech-btn">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- GAME OVER OVERLAY -->
+      <section id="screen-gameover" class="overlay-screen">
+        <div class="watch-medallion compact danger">
+          <div class="caliber-tag">MAINSPRING FRACTURE</div>
+          <h2 class="screen-title">INTEGRITY LOST</h2>
+          <p class="screen-note">A slipping mainspring coil shattered your escapement frame.</p>
+          <div class="menu-actions">
+            <button id="btn-gameover-retry" class="mech-btn primary">↻ Retry Chamber</button>
+            <button id="btn-gameover-levels" class="mech-btn">⚙ Level Selection</button>
+            <button id="btn-gameover-menu" class="mech-btn">Main Menu</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Controls Footer -->
+    <footer id="controls-footer" class="controls-footer hidden">
+      <span><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> Move</span>
+      <span><kbd>Space</kbd> / <kbd>Click Bell</kbd> Strike</span>
+      <span><kbd>R</kbd> Restart</span>
+      <span><kbd>M</kbd> Mute</span>
+      <span><kbd>ESC</kbd> Pause</span>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
