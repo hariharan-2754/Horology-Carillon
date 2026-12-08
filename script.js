@@ -26,6 +26,23 @@
     constructor() {
       this.ctx = null;
       this.muted = false;
+      this.unlocked = false;
+    }
+
+    unlock() {
+      if (this.unlocked) return;
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+      try {
+        const buf = ctx.createBuffer(1, 1, 22050);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(ctx.destination);
+        src.start(0);
+        this.unlocked = true;
+      } catch {
+        // Ignore if browser blocks before gesture
+      }
     }
 
     ensureContext() {
@@ -284,6 +301,7 @@
       this.hudBar = document.getElementById("hud-bar");
       this.controlsFooter = document.getElementById("controls-footer");
       this.toastEl = document.getElementById("game-toast");
+      this.touchControls = document.getElementById("touch-controls");
 
       this.screens = {
         menu: document.getElementById("screen-menu"),
@@ -312,6 +330,9 @@
       // Gameplay state
       this.player = { x: 140, y: 320, radius: PLAYER_RADIUS, maxHp: 3, hp: 3, invuln: 0, facing: 0 };
       this.keys = new Set();
+      this.touchDirs = { up: false, down: false, left: false, right: false };
+      this.activeTouchPointers = new Map();
+      this.hasUsedTouch = window.matchMedia && window.matchMedia("(hover: none) and (pointer: coarse)").matches;
       this.bellCount = 0;
       this.conveyorReversed = false;
       this.chordProgress = [];
@@ -393,7 +414,16 @@
     }
 
     bindInputs() {
+      window.addEventListener("pointerdown", (e) => {
+        this.sound.unlock();
+        if (e.pointerType === "touch" && !this.hasUsedTouch) {
+          this.hasUsedTouch = true;
+          this.updateTouchControlsVisibility();
+        }
+      }, { passive: true });
+
       window.addEventListener("keydown", (e) => {
+        this.sound.unlock();
         const key = e.key.toLowerCase();
         if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) {
           e.preventDefault();
@@ -429,19 +459,30 @@
         this.keys.delete(e.key.toLowerCase());
       });
 
-      this.canvas.addEventListener("click", (e) => {
+      window.addEventListener("blur", () => {
+        this.keys.clear();
+        this.resetTouchDirs();
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          this.keys.clear();
+          this.resetTouchDirs();
+        }
+      });
+
+      window.addEventListener("resize", () => this.updateTouchControlsVisibility());
+
+      this.canvas.addEventListener("pointerdown", (e) => {
         if (this.state !== "PLAYING" || !this.level) return;
-        const rect = this.canvas.getBoundingClientRect();
-        const scaleX = CANVAS_W / rect.width;
-        const scaleY = CANVAS_H / rect.height;
-        const mx = (e.clientX - rect.left) * scaleX;
-        const my = (e.clientY - rect.top) * scaleY;
+        e.preventDefault();
+        const { x: mx, y: my } = this.getCanvasCoords(e.clientX, e.clientY);
 
         for (const bell of this.level.bells) {
           const distClick = Math.hypot(mx - bell.x, my - bell.y);
-          if (distClick <= bell.radius + 16) {
+          if (distClick <= bell.radius + 20) {
             const distPlayer = Math.hypot(this.player.x - bell.x, this.player.y - bell.y);
-            if (distPlayer <= BELL_INTERACT_RADIUS + 10) {
+            if (distPlayer <= BELL_INTERACT_RADIUS + 12) {
               this.activateBell(bell);
             } else {
               this.showToast("Move closer to strike " + bell.note + "!");
@@ -450,6 +491,96 @@
           }
         }
       });
+
+      this.canvas.addEventListener("pointermove", (e) => {
+        if (this.state !== "PLAYING" || !this.level || e.pointerType === "touch") return;
+        const { x: mx, y: my } = this.getCanvasCoords(e.clientX, e.clientY);
+        const hoveringBell = this.level.bells.some(
+          (bell) => Math.hypot(mx - bell.x, my - bell.y) <= bell.radius + 16
+        );
+        this.canvas.style.cursor = hoveringBell ? "pointer" : "crosshair";
+      });
+
+      // Bind on-screen D-Pad buttons with multi-touch Pointer Events
+      const dpadBtns = document.querySelectorAll(".dpad-btn");
+      dpadBtns.forEach((btn) => {
+        const dir = btn.dataset.dir;
+        const release = (e) => {
+          if (this.activeTouchPointers.get(e.pointerId) === btn) {
+            this.activeTouchPointers.delete(e.pointerId);
+            this.touchDirs[dir] = false;
+            btn.classList.remove("active");
+          }
+        };
+        btn.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          this.sound.unlock();
+          this.hasUsedTouch = true;
+          this.activeTouchPointers.set(e.pointerId, btn);
+          this.touchDirs[dir] = true;
+          btn.classList.add("active");
+          if (btn.setPointerCapture) {
+            try { btn.setPointerCapture(e.pointerId); } catch {}
+          }
+        });
+        btn.addEventListener("pointerup", release);
+        btn.addEventListener("pointercancel", release);
+        btn.addEventListener("lostpointercapture", release);
+      });
+
+      const touchStrikeBtn = document.getElementById("btn-touch-strike");
+      if (touchStrikeBtn) {
+        touchStrikeBtn.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          this.sound.unlock();
+          if (this.state === "PLAYING") {
+            this.strikeNearestBell();
+          }
+        });
+      }
+    }
+
+    getCanvasCoords(clientX, clientY) {
+      const rect = this.canvas.getBoundingClientRect();
+      const canvasRatio = CANVAS_W / CANVAS_H;
+      const rectRatio = rect.width / rect.height;
+
+      let drawW = rect.width;
+      let drawH = rect.height;
+      let offsetX = 0;
+      let offsetY = 0;
+
+      // Account for object-fit: contain letterboxing/pillarboxing
+      if (rectRatio > canvasRatio) {
+        drawW = rect.height * canvasRatio;
+        offsetX = (rect.width - drawW) / 2;
+      } else if (rectRatio < canvasRatio) {
+        drawH = rect.width / canvasRatio;
+        offsetY = (rect.height - drawH) / 2;
+      }
+
+      return {
+        x: ((clientX - rect.left - offsetX) / drawW) * CANVAS_W,
+        y: ((clientY - rect.top - offsetY) / drawH) * CANVAS_H,
+      };
+    }
+
+    resetTouchDirs() {
+      this.touchDirs.up = false;
+      this.touchDirs.down = false;
+      this.touchDirs.left = false;
+      this.touchDirs.right = false;
+      this.activeTouchPointers.clear();
+      document.querySelectorAll(".dpad-btn").forEach((b) => b.classList.remove("active"));
+    }
+
+    updateTouchControlsVisibility() {
+      if (!this.touchControls) return;
+      const isSmallViewport = window.innerWidth <= 900 || window.innerHeight <= 520;
+      const show = this.state === "PLAYING" && (this.hasUsedTouch || isSmallViewport);
+      this.touchControls.classList.toggle("hidden", !show);
     }
 
     handleMuteToggle() {
@@ -472,6 +603,7 @@
       const inGame = this.state === "PLAYING" || this.state === "PAUSED";
       this.hudBar.classList.toggle("hidden", !inGame);
       this.controlsFooter.classList.toggle("hidden", !inGame);
+      this.updateTouchControlsVisibility();
     }
 
     goToMenu() {
@@ -522,9 +654,11 @@
       this.keys.clear();
 
       this.state = "PLAYING";
+      this.resetTouchDirs();
       this.showScreen(null);
       this.hudBar.classList.remove("hidden");
       this.controlsFooter.classList.remove("hidden");
+      this.updateTouchControlsVisibility();
       this.updateHUD();
       this.showToast(this.level.name + " — " + this.level.subtitle);
     }
@@ -532,12 +666,14 @@
     togglePause() {
       if (this.state === "PLAYING") {
         this.keys.clear();
+        this.resetTouchDirs();
         this.showScreen("pause");
       } else if (this.state === "PAUSED") {
         this.state = "PLAYING";
         this.showScreen(null);
         this.hudBar.classList.remove("hidden");
         this.controlsFooter.classList.remove("hidden");
+        this.updateTouchControlsVisibility();
       }
     }
 
@@ -661,13 +797,13 @@
         this.level.gate.openProgress = Math.min(1, this.level.gate.openProgress + dt * 2.4);
       }
 
-      // Player movement input
+      // Player movement input (Keyboard + Touch D-Pad)
       let dx = 0;
       let dy = 0;
-      if (this.keys.has("w") || this.keys.has("arrowup")) dy -= 1;
-      if (this.keys.has("s") || this.keys.has("arrowdown")) dy += 1;
-      if (this.keys.has("a") || this.keys.has("arrowleft")) dx -= 1;
-      if (this.keys.has("d") || this.keys.has("arrowright")) dx += 1;
+      if (this.keys.has("w") || this.keys.has("arrowup") || this.touchDirs.up) dy -= 1;
+      if (this.keys.has("s") || this.keys.has("arrowdown") || this.touchDirs.down) dy += 1;
+      if (this.keys.has("a") || this.keys.has("arrowleft") || this.touchDirs.left) dx -= 1;
+      if (this.keys.has("d") || this.keys.has("arrowright") || this.touchDirs.right) dx += 1;
 
       if (dx !== 0 || dy !== 0) {
         const len = Math.hypot(dx, dy);

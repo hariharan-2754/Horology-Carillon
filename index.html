@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>G1365: Horology Carillon</title>
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -51,6 +51,20 @@
 
       <!-- Subtle in-game hint / toast banner -->
       <div id="game-toast" class="game-toast hidden" role="status" aria-live="polite"></div>
+
+      <!-- Mobile / Touch On-Screen Controls (shown during gameplay on touch/small screens) -->
+      <div id="touch-controls" class="touch-controls hidden" aria-label="Touch Controls">
+        <div class="dpad" aria-label="Movement Pad">
+          <button type="button" class="dpad-btn dpad-up" data-dir="up" aria-label="Move Up">▲</button>
+          <button type="button" class="dpad-btn dpad-left" data-dir="left" aria-label="Move Left">◀</button>
+          <button type="button" class="dpad-btn dpad-right" data-dir="right" aria-label="Move Right">▶</button>
+          <button type="button" class="dpad-btn dpad-down" data-dir="down" aria-label="Move Down">▼</button>
+        </div>
+        <button type="button" id="btn-touch-strike" class="touch-strike-btn" aria-label="Strike Bell">
+          <span class="strike-icon">🔔</span>
+          <span>STRIKE</span>
+        </button>
+      </div>
 
       <!-- MAIN MENU OVERLAY -->
       <section id="screen-menu" class="overlay-screen active">
