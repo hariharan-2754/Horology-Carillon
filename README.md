@@ -17,11 +17,17 @@ Explore the brass interior of an antique pocket watch (`Caliber G1365`). Strike 
 
 ## Controls
 
+### Desktop
 - **Move**: `WASD` or `Arrow Keys`
 - **Strike Bell**: `Space` (when near a bell) or `Mouse Click` on a nearby bell
 - **Restart Level**: `R`
 - **Pause / Resume**: `ESC`
 - **Mute / Unmute Audio**: `M`
+
+### Mobile & Touch Devices
+- **Move**: On-screen directional pad (D-pad)
+- **Strike Bell**: On-screen `STRIKE` button or tap directly on a nearby bell
+- **Orientation**: Supports both portrait and landscape modes across Android Chrome and iPhone Safari
 
 ## Running the Game
 
