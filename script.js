@@ -485,11 +485,13 @@
             if (distPlayer <= BELL_INTERACT_RADIUS + 12) {
               this.activateBell(bell);
             } else {
+              this.spawnParticles(bell.x, bell.y, "#b7a98f", 6);
               this.showToast("Move closer to strike " + bell.note + "!");
             }
             return;
           }
         }
+        this.spawnParticles(mx, my, "rgba(200, 155, 69, 0.7)", 4);
       });
 
       this.canvas.addEventListener("pointermove", (e) => {
