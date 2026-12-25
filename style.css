@@ -655,6 +655,7 @@ kbd {
 .touch-strike-btn:active {
   transform: scale(0.93);
   filter: brightness(1.1);
+  box-shadow: 0 0 18px rgba(247, 220, 157, 0.75);
 }
 
 /* ---------- RESPONSIVE MEDIA QUERIES ---------- */
