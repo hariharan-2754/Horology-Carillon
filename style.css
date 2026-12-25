@@ -263,6 +263,13 @@ body {
   cursor: not-allowed;
 }
 
+.mech-btn:focus-visible,
+.dpad-btn:focus-visible,
+.touch-strike-btn:focus-visible {
+  outline: 2px solid #fff2c6;
+  outline-offset: 2px;
+}
+
 .mech-btn.primary {
   background: linear-gradient(180deg, #d7ab54 0%, #996c22 100%);
   border-color: #f7dc9d;
