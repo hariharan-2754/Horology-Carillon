@@ -587,7 +587,9 @@
 
     handleMuteToggle() {
       const muted = this.sound.toggleMute();
-      document.getElementById("btn-mute").textContent = muted ? "🔇" : "🔊";
+      const muteBtn = document.getElementById("btn-mute");
+      muteBtn.textContent = muted ? "🔇" : "🔊";
+      muteBtn.setAttribute("aria-pressed", String(muted));
     }
 
     showScreen(name) {
