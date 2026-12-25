@@ -608,6 +608,7 @@
 
     goToMenu() {
       this.keys.clear();
+      this.resetTouchDirs();
       this.showScreen("menu");
     }
 
@@ -939,6 +940,7 @@
 
       if (this.player.hp <= 0) {
         this.keys.clear();
+        this.resetTouchDirs();
         this.showScreen("gameover");
       } else {
         this.showToast("Mainspring strike! Integrity: " + this.player.hp + "/" + this.player.maxHp);
@@ -947,6 +949,7 @@
 
     completeLevel() {
       this.keys.clear();
+      this.resetTouchDirs();
       this.sound.playLevelComplete();
 
       if (this.currentLevelNum === 1) {
