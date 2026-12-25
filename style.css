@@ -747,6 +747,17 @@ kbd {
   }
 }
 
+@media (max-width: 420px) {
+  .hud-center {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .chord-panel {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
 /* Mobile Landscape */
 @media (max-height: 520px) and (orientation: landscape) {
   #app-shell {
