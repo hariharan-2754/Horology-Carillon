@@ -41,3 +41,8 @@ No backend or build step is required:
 - **Bell Striking**: Approach a tuned bell and press `Space`, click it, or tap it to play its pitch.
 - **Harmonic Chords**: Match the required note sequence shown in the HUD to unlock the acoustic gate.
 - **Conveyor Reversal**: Every 3rd valid bell strike reverses the direction of all conveyors immediately.
+
+## Chamber Guide
+
+- **Chamber I — Two-Node Carillon**: Introductory puzzle with `C5 -> G5` chord and dormant coils.
+- **Chamber II — Mainspring Escapement**: Advanced puzzle with `C5 -> E5 -> G5 -> B5` chord, reversing conveyors, and active slipping coils.
