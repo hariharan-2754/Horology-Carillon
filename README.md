@@ -78,3 +78,7 @@ Includes keyboard `:focus-visible` outlines, explicit button types, ARIA labels 
 
 - **No sound on mobile**: Tap anywhere on the screen or toggle the mute button (`M`).
 - **Touch controls missing on desktop**: On-screen controls appear automatically on touch devices and small viewports.
+
+## License
+
+Created for the G1365: Horology Carillon project.
