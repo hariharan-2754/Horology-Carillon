@@ -50,3 +50,7 @@ No backend or build step is required:
 ## Audio Synthesis
 
 All sound effects are synthesized procedurally via the Web Audio API (`SoundEngine` in `script.js`) with no external audio files required.
+
+## Mobile Audio Unlock
+
+On iPhone Safari and Android Chrome, audio unlocks automatically on the first tap, click, or keypress using a silent buffer and `AudioContext.resume()`.
