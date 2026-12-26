@@ -67,3 +67,9 @@ Chamber unlock progress is saved in `localStorage` under `g1365_horology_unlocke
 ## Accessibility
 
 Includes keyboard `:focus-visible` outlines, explicit button types, ARIA labels on overlays/landmarks, `aria-pressed` mute state, and `prefers-reduced-motion` support.
+
+## Project Structure
+
+- `index.html` — App shell, HUD, overlays, and touch controls
+- `style.css` — Pocketwatch theme, responsive breakpoints, and animations
+- `script.js` — Audio engine, game loop, collision physics, and Canvas renderer
