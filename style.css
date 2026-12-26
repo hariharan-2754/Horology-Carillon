@@ -503,6 +503,7 @@ kbd {
 .level-card.locked {
   opacity: 0.68;
   border-style: dashed;
+  filter: saturate(0.7);
 }
 
 .level-num {
