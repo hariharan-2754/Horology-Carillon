@@ -35,3 +35,9 @@ No backend or build step is required:
 
 1. Open `index.html` directly in any modern desktop browser, **or**
 2. Serve the folder with any static HTTP server (e.g., `npx serve .` or `python -m http.server 8080`) and open `http://localhost:8080`.
+
+## Core Mechanics
+
+- **Bell Striking**: Approach a tuned bell and press `Space`, click it, or tap it to play its pitch.
+- **Harmonic Chords**: Match the required note sequence shown in the HUD to unlock the acoustic gate.
+- **Conveyor Reversal**: Every 3rd valid bell strike reverses the direction of all conveyors immediately.
