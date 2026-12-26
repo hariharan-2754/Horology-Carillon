@@ -316,6 +316,8 @@ body {
 /* ---------- TOAST ---------- */
 .game-toast {
   position: absolute;
+  text-align: center;
+  max-width: min(92%, 680px);
   top: 16px;
   left: 50%;
   transform: translateX(-50%);
