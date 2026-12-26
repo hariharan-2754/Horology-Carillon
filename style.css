@@ -348,6 +348,8 @@ body {
   padding: 16px;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--brass-dark) transparent;
 }
 
 .overlay-screen.active {
