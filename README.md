@@ -54,3 +54,7 @@ All sound effects are synthesized procedurally via the Web Audio API (`SoundEngi
 ## Mobile Audio Unlock
 
 On iPhone Safari and Android Chrome, audio unlocks automatically on the first tap, click, or keypress using a silent buffer and `AudioContext.resume()`.
+
+## Progression & Persistence
+
+Chamber unlock progress is saved in `localStorage` under `g1365_horology_unlocked_level`. Chamber II unlocks only after completing Chamber I.
