@@ -73,3 +73,8 @@ Includes keyboard `:focus-visible` outlines, explicit button types, ARIA labels 
 - `index.html` — App shell, HUD, overlays, and touch controls
 - `style.css` — Pocketwatch theme, responsive breakpoints, and animations
 - `script.js` — Audio engine, game loop, collision physics, and Canvas renderer
+
+## Troubleshooting
+
+- **No sound on mobile**: Tap anywhere on the screen or toggle the mute button (`M`).
+- **Touch controls missing on desktop**: On-screen controls appear automatically on touch devices and small viewports.
