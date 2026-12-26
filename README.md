@@ -46,3 +46,7 @@ No backend or build step is required:
 
 - **Chamber I — Two-Node Carillon**: Introductory puzzle with `C5 -> G5` chord and dormant coils.
 - **Chamber II — Mainspring Escapement**: Advanced puzzle with `C5 -> E5 -> G5 -> B5` chord, reversing conveyors, and active slipping coils.
+
+## Audio Synthesis
+
+All sound effects are synthesized procedurally via the Web Audio API (`SoundEngine` in `script.js`) with no external audio files required.
