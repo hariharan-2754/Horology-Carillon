@@ -567,6 +567,7 @@ kbd {
 /* ---------- FOOTER ---------- */
 .controls-footer {
   width: 100%;
+  letter-spacing: 0.02em;
   max-width: 1140px;
   display: flex;
   justify-content: center;
