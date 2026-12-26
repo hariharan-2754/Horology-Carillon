@@ -58,3 +58,8 @@ On iPhone Safari and Android Chrome, audio unlocks automatically on the first ta
 ## Progression & Persistence
 
 Chamber unlock progress is saved in `localStorage` under `g1365_horology_unlocked_level`. Chamber II unlocks only after completing Chamber I.
+
+## Browser Compatibility
+
+- **Desktop**: Chrome, Microsoft Edge, Firefox
+- **Mobile**: Android Chrome, iPhone Safari (portrait and landscape)
