@@ -759,6 +759,12 @@ kbd {
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .reversal-pip.imminent {
+    animation: none;
+  }
+}
+
 /* Mobile Landscape */
 @media (max-height: 520px) and (orientation: landscape) {
   #app-shell {
